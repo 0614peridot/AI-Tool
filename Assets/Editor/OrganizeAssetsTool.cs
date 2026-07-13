@@ -7,6 +7,7 @@ using UnityEngine;
 public static class OrganizeAssetsTool
 {
     private const string MenuPath = "Tools/LLM Tools/Organize Selected Assets";
+    private const string MeshesFolder = "Assets/Meshes";
 
     private static readonly Dictionary<Type, string> TypeFolderMap = new Dictionary<Type, string>
     {
@@ -53,9 +54,21 @@ public static class OrganizeAssetsTool
             return;
         }
 
+        var createdFolders = new List<string>();
         foreach (string folder in targetFolders)
         {
-            EnsureFolderExists(folder);
+            EnsureFolderExists(folder, createdFolders);
+        }
+
+        if (createdFolders.Count > 0)
+        {
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh();
+
+            foreach (string createdFolder in createdFolders)
+            {
+                Debug.Log($"Created folder: {createdFolder}");
+            }
         }
 
         AssetDatabase.StartAssetEditing();
@@ -95,7 +108,7 @@ public static class OrganizeAssetsTool
     {
         if (string.Equals(Path.GetExtension(assetPath), ".fbx", StringComparison.OrdinalIgnoreCase))
         {
-            targetFolder = "Assets/Meshes";
+            targetFolder = MeshesFolder;
             return true;
         }
 
@@ -109,7 +122,7 @@ public static class OrganizeAssetsTool
         return false;
     }
 
-    private static void EnsureFolderExists(string folderPath)
+    private static void EnsureFolderExists(string folderPath, List<string> createdFolders)
     {
         if (AssetDatabase.IsValidFolder(folderPath))
         {
@@ -124,7 +137,11 @@ public static class OrganizeAssetsTool
             string nextPath = $"{currentPath}/{parts[i]}";
             if (!AssetDatabase.IsValidFolder(nextPath))
             {
-                AssetDatabase.CreateFolder(currentPath, parts[i]);
+                string guid = AssetDatabase.CreateFolder(currentPath, parts[i]);
+                if (!string.IsNullOrEmpty(guid))
+                {
+                    createdFolders.Add(nextPath);
+                }
             }
 
             currentPath = nextPath;

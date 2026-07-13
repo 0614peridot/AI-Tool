@@ -23,5 +23,7 @@ bin/
 *.mdb
 *.opendb
 *.VC.db
+*.pyc
+__pycache__/
 
 Assets/AssetStoreTools*
